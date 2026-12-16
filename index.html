@@ -61,12 +61,35 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 @media(max-width:600px){section{padding:8px 6px;border-radius:12px}#dash{font-size:11px!important;gap:5px!important}h2{font-size:12px}}
 #dash{grid-template-columns:repeat(3,minmax(150px,1fr))!important;overflow-x:auto;overflow-wrap:normal}
 .g>button{flex:1 1 140px;min-width:0;white-space:normal;line-height:1.3}
+#buku{background:#fff8dc;color:#2b2a24;border-radius:10px;border-left:14px solid #8a5a2b;margin:0 0 12px;box-shadow:0 8px 20px #0004}
+#buku summary{cursor:pointer;font-weight:bold;padding:10px 14px}
+#buku div{padding:0 14px 14px 36px;line-height:28px;background:repeating-linear-gradient(transparent 0 27px,#b9cbe8 27px 28px);border-left:2px solid #e08a8a;margin-left:14px;padding-left:14px}
+#buku ol{margin:0;padding-left:22px}
 </style>
 </head>
 <body>
 <main>
 <h1>Operasi Senyap</h1>
 <select id="tema" aria-label="Tema"><option value="">Tema: Aurora</option><option value="matrix">Tema: Zamrud</option><option value="senja">Tema: Senja</option><option value="terang">Tema: Langit cerah</option><option value="pistachio">Tema: Pistachio Frost</option><option value="espresso">Tema: Midnight Espresso</option><option value="amber">Tema: Amber Smoke</option><option value="mirage">Tema: Blue Mirage</option><option value="coal">Tema: Dusty Coal</option></select>
+<details id="buku"><summary>📓 Buku catatan: cara main</summary>
+<div>
+<b>Tujuan:</b> ambil file target, hapus jejak, lalu putus sebelum pelacakan 100%.
+<ol>
+<li>Catat IP, ID, nama file, dan kisi-kisi dari layar.</li>
+<li>Ketik IP, tekan Scan port.</li>
+<li>Tekan Sambung, lalu tombol sambungkan.</li>
+<li>Isi ID dan password, tekan Login.</li>
+<li>Tekan Cari file, buka folder, ketuk file target.</li>
+<li>Tekan Hapus jejak IP, cari telnet.log.</li>
+<li>Tekan Putus.</li>
+</ol>
+<b>Langkah tambahan</b><br>
+Level 5+: Bobol password sebelum Login.<br>
+Level 7+: Matikan firewall setelah Sambung.<br>
+Level 9+: Tanam virus setelah Login.<br>
+Level 4, 6, 8, 10: Unduh alat sebelum Putus.<br>
+<b>Tips:</b> tombol menyala adalah langkah berikutnya. Kalau buntu, pakai Tunjukkan letak (+15% pelacakan). Waktu tetap berjalan saat buku ini dibuka, kecuali level 1.
+</div></details>
 <div id="status"></div>
 <div id="bar" role="progressbar" aria-label="Pelacakan"><div id="fill"></div></div>
 <div id="dash"><section><h2>Target</h2><div id="target"></div></section><section><h2>Alur misi</h2><div id="alur"></div></section><section><h2>Alat terpasang</h2><div id="alat"></div></section></div>
