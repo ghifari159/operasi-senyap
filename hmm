@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operasi Senyap</title>
+<meta name="claude:search" content="Game simulasi hacker fiksi berbahasa Indonesia. Pemain menekan tombol di layar terminal untuk menyelesaikan 15 level bercerita sebelum pelacak penuh. Tampilan terminal biru tua dan kuning.">
+<style>
+:root{--bg:#dfe7f5;--panel:#fff;--ink:#132046;--accent:#8a5200;--line:#8da0cc;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1538;--panel:#111e4d;--ink:#dbe6ff;--accent:#ffc14d;--line:#3a4f95;--bad:#ff7b72;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1538;--panel:#111e4d;--ink:#dbe6ff;--accent:#ffc14d;--line:#3a4f95;--bad:#ff7b72;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"Trebuchet MS",sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{margin:0 0 8px;font-size:26px}
+#bar{height:12px;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--bad);transition:width .4s}
+#log{height:45vh;border-radius:18px;overflow-y:auto;white-space:pre-wrap;background:var(--panel);border:2px solid var(--line);padding:10px;margin:10px 0}
+.a{color:var(--accent);font-weight:bold}.b{color:var(--bad);font-weight:bold}
+#row{display:flex;flex-wrap:wrap;gap:8px}
+.g{display:flex;gap:8px;width:100%}.g>*{flex:1}
+input,select,button{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+button{cursor:pointer;font-weight:bold}button:hover{border-color:var(--accent)}button:active{transform:scale(.96)}
+#dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font:13px/1.5 "Courier New",monospace}
+section{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:8px;min-width:0}
+h2{font-size:14px;margin:0 0 4px}
+#extra>button{flex:1 1 140px;font-size:14px;overflow-wrap:anywhere}
+body{--bg:#0b1026;--bg2:#1b1f5e;--bg3:#0d4a63;--panel:#151b45;--ink:#eef2ff;--accent:#5ce1e6;--line:#4b55a8;--bad:#ff7a90;color-scheme:dark}
+body[data-skin=matrix]{--bg:#04201c;--bg2:#0a3d35;--bg3:#123f22;--panel:#0b2e28;--ink:#e3fff4;--accent:#c6f36b;--line:#2f7a66}
+body[data-skin=senja]{--bg:#2a1045;--bg2:#6b1f5c;--bg3:#8a3a2e;--panel:#3a1854;--ink:#fff1f6;--accent:#ffc857;--line:#a0528f;--bad:#ff9b8a}
+body[data-skin=terang]{--bg:#e8f1ff;--bg2:#f4e9ff;--bg3:#ddf7f2;--panel:#fff;--ink:#1c2150;--accent:#5b34d6;--line:#b3bce8;--bad:#c0264a;color-scheme:light}
+body{color:var(--ink);min-height:100vh;background:linear-gradient(145deg,var(--bg),var(--bg2) 55%,var(--bg3)) fixed var(--bg);font-family:ui-rounded,"Trebuchet MS",sans-serif}
+section,#log{box-shadow:0 8px 24px #0003}
+h1{color:var(--accent);font-size:32px}
+button{transition:transform .1s,background .2s}
+button:hover{background:var(--line)}
+button.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+body.awas #log,body.awas section{border-color:var(--bad)}
+#tema{margin-bottom:8px}
+body[data-skin=pistachio]{--bg:#e9f5df;--bg2:#f7fbef;--bg3:#d3ece0;--panel:#fdfff9;--ink:#24361f;--accent:#4d7c2a;--line:#b5d3a0;--bad:#b3383a;color-scheme:light}
+body[data-skin=espresso]{--bg:#140d0b;--bg2:#2b1b14;--bg3:#46291c;--panel:#2a1c16;--ink:#f6e9de;--accent:#e0a96d;--line:#72503b;--bad:#ff8f7a}
+body[data-skin=amber]{--bg:#1c1b1d;--bg2:#343033;--bg3:#5a3d1c;--panel:#2b292c;--ink:#f7f0e6;--accent:#ffb000;--line:#6e655c;--bad:#ff7f6e}
+body[data-skin=mirage]{--bg:#0a1f33;--bg2:#14466b;--bg3:#3b6f8f;--panel:#102f4a;--ink:#eaf7ff;--accent:#8fe3ff;--line:#3f7ca3;--bad:#ff9aa2}
+body[data-skin=coal]{--bg:#1f2123;--bg2:#2f3336;--bg3:#474441;--panel:#2c2f32;--ink:#ece8e3;--accent:#d8b4a0;--line:#5f6468;--bad:#f28b82}
+main{padding:20px 14px 32px}
+h1{text-align:center;letter-spacing:1px;margin-bottom:12px}
+#tema{display:block;margin:0 auto 14px;border-radius:99px;padding:8px 16px}
+#status{text-align:center;font-weight:bold;margin-bottom:6px}
+#fill{background:linear-gradient(90deg,var(--accent),var(--bad))}
+section,#log{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:18px}
+section{padding:12px 14px}
+h2{color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:8px}
+#log{padding:14px;line-height:1.6}
+#row{gap:10px}
+input,select,button{border-width:1px;border-radius:16px;background:var(--panel)}
+button{padding:12px;box-shadow:0 4px 0 var(--line)}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button.next{box-shadow:0 0 0 3px var(--accent),0 0 18px var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){section{padding:8px 6px;border-radius:12px}#dash{font-size:11px!important;gap:5px!important}h2{font-size:12px}}
+#dash{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Operasi Senyap</h1>
+<select id="tema" aria-label="Tema"><option value="">Tema: Aurora</option><option value="matrix">Tema: Zamrud</option><option value="senja">Tema: Senja</option><option value="terang">Tema: Langit cerah</option><option value="pistachio">Tema: Pistachio Frost</option><option value="espresso">Tema: Midnight Espresso</option><option value="amber">Tema: Amber Smoke</option><option value="mirage">Tema: Blue Mirage</option><option value="coal">Tema: Dusty Coal</option></select>
+<div id="status"></div>
+<div id="bar" role="progressbar" aria-label="Pelacakan"><div id="fill"></div></div>
+<div id="dash"><section><h2>Target</h2><div id="target"></div></section><section><h2>Alur misi</h2><div id="alur"></div></section><section><h2>Alat terpasang</h2><div id="alat"></div></section></div>
+<div id="log" aria-live="polite"></div>
+<div id="row"></div>
+<p>Semua server, alamat, dan data di game ini fiktif.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const L=[
+["Nilai tertukar","Bu Sari salah mengunggah nilai ke server sekolah.","nilai.db"],
+["Surat kaleng","Ancaman palsu tersimpan di server pabrik permen.","ancaman.txt"],
+["Resep sambal","Profesor Kodok mencuri resep sambal desa.","resep.doc"],
+["Kucing hilang","Data kalung pelacak si Oyen disembunyikan.","oyen.gps"],
+["Jadwal ronda","Komplotan Tikus mengubah jadwal ronda.","ronda.xls"],
+["Lomba layangan","Desain layangan juara dicuri tim lawan.","layangan.png"],
+["Tiket palsu","Calo membuat daftar tiket pasar malam palsu.","tiket.csv"],
+["Lagu curian","Lagu band sekolah diklaim orang lain.","lagu.mid"],
+["Robot nakal","Robot kantin diberi perintah membagikan garam.","perintah.bot"],
+["Peta harta","Peta kapsul waktu kota diambil Kapten Bebek.","peta.map"],
+["Cuaca bohong","Menara cuaca mainan menyiarkan badai palsu.","siaran.cfg"],
+["Bank kelereng","Saldo tabungan kelereng anak-anak diubah.","saldo.db"],
+["Kereta mini","Jadwal kereta taman hiburan diacak.","rute.dat"],
+["Markas Tikus","Temukan daftar anggota komplotan.","anggota.doc"],
+["Raja Tikus","Ambil kunci terakhir dan akhiri rencananya.","kunci.key"]];
+const FD={Dokumen:"tempat kertas resmi",Unduhan:"barang dari luar",Sistem:"jantung mesin",Arsip:"yang lama tidur",Foto:"tempat kenangan",Musik:"rumah nada",Sampah:"yang tak diinginkan",Cadangan:"salinan untuk berjaga",Rahasia:"yang tak boleh diintip",Kerja:"meja orang sibuk",Video:"gambar yang bergerak",Game:"waktu bermain"};
+const B={scan:"🔍 Scan port",sambung:"🔌 Sambung",firewall:"🧱 Matikan firewall",bobol:"🔑 Bobol password",login:"👤 Login",virus:"🦠 Tanam virus",ambil:"📥 Cari file",hapus:"🧹 Hapus jejak IP",unduh:"⬇️ Unduh alat",putus:"✂️ Putus"};
+const UNDUH={4:"Pembobol password",6:"Pemati firewall",8:"Paket virus",10:"Pelambat pelacak"};
+let n=0,skor=0,S;
+const acak=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const angka=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function el(tag,teks){const e=document.createElement(tag);if(teks)e.textContent=teks;return e}
+function tulis(t,c){const d=el("div",t);if(c)d.className=c;$("log").append(d);$("log").scrollTop=1e9;return d}
+function tombol(l,f){const b=el("button",l);b.onclick=f;return b}
+function kotak(...isi){const g=el("div");g.className="g";g.style.flexWrap="wrap";g.append(...isi);return g}
+function input(id,h){const i=el("input");i.id=id;i.placeholder=h;i.setAttribute("aria-label",h);i.autocomplete="off";i.autocapitalize="off";return i}
+function status(){$("status").textContent=`Level ${n+1}/15  Skor ${skor}  Pelacakan ${Math.floor(S.lacak)}%`;$("fill").style.width=S.lacak+"%";
+  const laju=100/(240-n*6)*(n>9?.8:1);
+  $("status").textContent+=n===0?"  Waktu: bebas":`  Sisa ±${Math.ceil((100-S.lacak)/laju)} dtk`;
+  document.body.classList.toggle("awas",S.lacak>70&&!S.selesai);
+  $("row").querySelectorAll("button").forEach(b=>b.classList.toggle("next",!S.selesai&&b.textContent===B[S.list[S.langkah]]));
+  const isi=(id,a)=>$(id).replaceChildren(...a.map(([t,c])=>{const d=el("div",t);if(c)d.className=c;return d}));
+  isi("target",[["IP  "+S.ip],["Port  "+(S.buka?S.port:"????")],["Akses  "+(S.langkah>S.list.indexOf("login")?"MASUK":"TERKUNCI")],["Bahaya  "+(S.lacak>70?"KRITIS":S.lacak>35?"WASPADA":"AMAN"),S.lacak>70?"b":"a"]]);
+  isi("alur",S.list.map((k,i)=>[(i<S.langkah?"✅ ":i===S.langkah?"▶ ":"▫ ")+B[k].slice(B[k].indexOf(" ")+1),i===S.langkah?"a":""]));
+  isi("alat",["Scanner port","Telnet",...Object.entries(UNDUH).filter(([l])=>n+1>+l).map(x=>x[1])].map(t=>["• "+t]));}
+function pohon(target){
+  const dalam=n<4?2:3,lebar=n<4?5:n<9?6:8,pilih=acak(Object.keys(FD)).slice(0,lebar+1);
+  const sampah=()=>acak(["catatan.txt","foto.jpg","daftar.tmp","data.bak","log_lama.log","rekaman.wav","tugas.doc","sandi_palsu.txt","sistem.ini","peta_lama.map","gambar.png","cadangan.zip"]).slice(0,n<4?6:n<9?8:11);
+  const tiru=["lama_"+target,target+".bak","salinan_"+target,target.replace(".","_2.")].slice(0,n<4?1:n<9?2:4);
+  const buat=d=>{const o={f:sampah(),s:{}};
+    if(Math.random()<.2)o.f=acak([...o.f,acak(tiru)[0]]);
+    if(d<dalam)acak(Object.keys(FD)).slice(0,lebar).forEach(k=>o.s[k]=buat(d+1));return o};
+  const root={f:[],s:{}};pilih.forEach(k=>root.s[k]=buat(1));
+  const jalur=[];let o=root;
+  for(let d=0;d<dalam;d++){const k=acak(Object.keys(o.s))[0];jalur.push(k);o=o.s[k]}
+  o.f=acak([...o.f.filter(f=>!tiru.includes(f)),target,...tiru]);
+  return{root,jalur:jalur.join(" > "),kisi:jalur.map(k=>FD[k]).join(", lalu ")};
+}
+function mulai(){
+  const [judul,cerita,file]=L[n],lv=n+1;
+  const list=["scan","sambung",lv>6&&"firewall",lv>4&&"bobol","login",lv>8&&"virus","ambil","hapus",UNDUH[lv]&&"unduh","putus"].filter(Boolean);
+  S={list,langkah:0,lacak:0,beku:0,bonus:0,selesai:false,sibuk:false,file,ip:`10.${angka(1,99)}.${angka(1,99)}.${angka(2,250)}`,port:angka(2000,4000),id:acak(["admin","operator","guru","penjaga"])[0],pw:acak(["mangga","bakso","komodo","angklung","rendang"])[0]+angka(10,99),data:pohon(file),log:pohon("telnet.log")};
+  $("log").textContent="";
+  tulis(`== Level ${lv}: ${judul} ==`,"a");tulis(cerita);
+  tulis(`IP target: ${S.ip}`,"a");
+  tulis(lv<5?`ID: ${S.id}   Password: ${S.pw}`:`ID: ${S.id}   Password: tidak diketahui, bobol dulu.`);
+  tulis(`Cari ${file}. Kisi-kisi: ${S.data.kisi}.`);
+  tulis(`Jejakmu ada di telnet.log. Kisi-kisi: ${S.log.kisi}.`);
+  const g=kotak(...(lv>7?acak(list):list).map(k=>tombol(B[k],()=>aksi(k))));
+  const x=kotak();x.id="extra";
+  $("row").replaceChildren(kotak(input("ip","Masukkan IP")),kotak(input("uid","ID"),input("pw","Password")),g,x,tombol("🔁 Ulang level",mulai));
+  status();
+}
+function pilihan(a){$("extra").replaceChildren(...a.map(([l,f])=>tombol(l,f)))}
+function naik(x){
+  if(S.selesai)return;
+  S.lacak=Math.min(100,S.lacak+x);status();
+  if(S.lacak>=100){S.selesai=true;pilihan([]);tulis("KAMU TERLACAK! Tekan Ulang level.","b")}
+}
+setInterval(()=>{if(n>0&&S.langkah>0&&!S.selesai){if(S.beku>0)S.beku--;else naik(100/(240-n*6)*(n>9?.8:1))}},1000);
+function maju(){
+  pilihan([]);S.sibuk=false;
+  S.langkah++;status();
+  if(S.langkah<S.list.length)return;
+  S.selesai=true;const poin=Math.round(1000-S.lacak*8)+S.bonus;skor+=poin;status();
+  tulis(`LEVEL SELESAI! +${poin} poin`,"a");
+  if(n===14)tulis("Komplotan Tikus tamat. Skor akhir "+skor,"a");
+  $("row").replaceChildren(tombol(n===14?"🔁 Main lagi":"⏭️ Level berikutnya",()=>{if(n===14){n=0;skor=0}else n++;mulai()}));
+}
+function proses(label,detik,selesai){
+  const s=S,d=tulis("");let i=0;s.sibuk=true;pilihan([]);
+  const t=setInterval(()=>{
+    if(s!==S||s.selesai)return clearInterval(t);
+    d.textContent=`${label} ${Math.min(100,Math.round(++i*10/detik))}%`;
+    if(i>=detik*10){clearInterval(t);selesai()}
+  },100);
+}
+function jelajah(k,data,jalur){
+  if(S.selesai)return;
+  let o=data.root;jalur.forEach(x=>o=o.s[x]);
+  const target=k==="ambil"?S.file:"telnet.log";
+  pilihan([["💡 Tunjukkan letak (+15% pelacakan)",()=>{if(S.selesai)return;tulis(`${target} ada di: ${data.jalur}`,"a");naik(15)}],...(jalur.length?[["⬅️ Kembali",()=>jelajah(k,data,jalur.slice(0,-1))]]:[]),
+    ...Object.keys(o.s).map(x=>["📁 "+x,()=>jelajah(k,data,[...jalur,x])]),
+    ...o.f.map(f=>["📄 "+f,()=>{
+      if(S.selesai)return;
+      if(f!==target){tulis("File salah: "+f,"b");return naik(3)}
+      tulis(k==="ambil"?f+" berhasil diambil.":"telnet.log dihapus. IP kamu bersih.","a");maju();
+    }])]);
+}
+function aksi(k){
+  if(S.selesai||S.sibuk)return;
+  if(k!==S.list[S.langkah]){tulis("Urutan salah! Alarm berbunyi.","b");return naik(8)}
+  if(k==="scan"){
+    if($("ip").value.trim()!==S.ip){tulis("IP tidak merespons. Cek lagi.","b");return}
+    return proses("Scan port 2000-4000:",3,()=>{S.buka=true;tulis(`Port terbuka: ${S.port}`,"a");maju()});
+  }
+  if(k==="sambung")return pilihan([[`🔗 Sambungkan ${S.ip}:${S.port}`,()=>{if(S.selesai)return;tulis("Tersambung.","a");maju()}]]);
+  if(k==="bobol")return proses("Membobol password:",3+Math.floor(n/3),()=>{$("uid").value=S.id;$("pw").value=S.pw;tulis(`Password ditemukan: ${S.pw}`,"a");maju()});
+  if(k==="login"){
+    if($("uid").value.trim()!==S.id||$("pw").value.trim()!==S.pw){tulis("ID atau password salah.","b");return naik(5)}
+    tulis("Login berhasil.","a");return maju();
+  }
+  if(k==="ambil")return jelajah(k,S.data,[]);
+  if(k==="hapus")return jelajah(k,S.log,[]);
+  if(k==="virus"){
+    const pakai=(t,e)=>()=>{if(S.selesai)return;e();tulis(t,"a");maju()};
+    return pilihan([["🪱 Cacing",pakai("Pelacak macet 15 detik.",()=>S.beku=15)],["🐴 Trojan",pakai("Bonus 300 poin.",()=>S.bonus=300)],["💣 Bom logika",pakai("Pelacakan turun 30%.",()=>S.lacak=Math.max(0,S.lacak-30))]]);
+  }
+  if(k==="unduh")return proses(`Mengunduh ${UNDUH[n+1]}:`,3,()=>{tulis(`${UNDUH[n+1]} terpasang, bisa dipakai mulai level berikutnya.`,"a");maju()});
+  tulis({firewall:"Firewall mati.",putus:"Koneksi diputus."}[k],"a");maju();
+}
+$("tema").onchange=e=>{document.body.dataset.skin=e.target.value;try{localStorage.setItem("tema",e.target.value)}catch{}};
+try{$("tema").value=localStorage.getItem("tema")||"";document.body.dataset.skin=$("tema").value}catch{}
+mulai();
+</script>
+</body>
+</html>
