@@ -59,7 +59,8 @@ button.next{box-shadow:0 0 0 3px var(--accent),0 0 18px var(--accent)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){section{padding:8px 6px;border-radius:12px}#dash{font-size:11px!important;gap:5px!important}h2{font-size:12px}}
-#dash{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow-wrap:anywhere}
+#dash{grid-template-columns:repeat(3,minmax(150px,1fr))!important;overflow-x:auto;overflow-wrap:normal}
+.g>button{flex:1 1 140px;min-width:0;white-space:normal;line-height:1.3}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ function mulai(){
   tulis(lv<5?`ID: ${S.id}   Password: ${S.pw}`:`ID: ${S.id}   Password: tidak diketahui, bobol dulu.`);
   tulis(`Cari ${file}. Kisi-kisi: ${S.data.kisi}.`);
   tulis(`Jejakmu ada di telnet.log. Kisi-kisi: ${S.log.kisi}.`);
-  const g=kotak(...(lv>7?acak(list):list).map(k=>tombol(B[k],()=>aksi(k))));
+  const g=kotak(...acak(list).map(k=>tombol(B[k],()=>aksi(k))));
   const x=kotak();x.id="extra";
   $("row").replaceChildren(kotak(input("ip","Masukkan IP")),kotak(input("uid","ID"),input("pw","Password")),g,x,tombol("🔁 Ulang level",mulai));
   status();
@@ -168,8 +169,8 @@ function jelajah(k,data,jalur){
   let o=data.root;jalur.forEach(x=>o=o.s[x]);
   const target=k==="ambil"?S.file:"telnet.log";
   pilihan([["💡 Tunjukkan letak (+15% pelacakan)",()=>{if(S.selesai)return;tulis(`${target} ada di: ${data.jalur}`,"a");naik(15)}],...(jalur.length?[["⬅️ Kembali",()=>jelajah(k,data,jalur.slice(0,-1))]]:[]),
-    ...Object.keys(o.s).map(x=>["📁 "+x,()=>jelajah(k,data,[...jalur,x])]),
-    ...o.f.map(f=>["📄 "+f,()=>{
+    ...acak(Object.keys(o.s)).map(x=>["📁 "+x,()=>jelajah(k,data,[...jalur,x])]),
+    ...acak(o.f).map(f=>["📄 "+f,()=>{
       if(S.selesai)return;
       if(f!==target){tulis("File salah: "+f,"b");return naik(3)}
       tulis(k==="ambil"?f+" berhasil diambil.":"telnet.log dihapus. IP kamu bersih.","a");maju();
