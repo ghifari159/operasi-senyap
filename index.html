@@ -23,7 +23,12 @@ button{cursor:pointer;font-weight:bold}button:hover{border-color:var(--accent)}b
 #dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px;font:13px/1.5 "Courier New",monospace}
 section{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:8px;min-width:0}
 h2{font-size:14px;margin:0 0 4px}
-#extra>button{flex:1 1 140px;font-size:14px;overflow-wrap:anywhere}
+#extra{flex-direction:column;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px}
+#extra:empty{display:none}
+.path-bar{font:13px/1.4 "Courier New",monospace;color:var(--accent);font-weight:bold;padding:4px 6px;border-bottom:1px dashed var(--line);margin-bottom:4px;word-break:break-all}
+.browser-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;width:100%}
+.browser-grid button{text-align:left;font-size:13px;padding:10px;overflow-wrap:anywhere}
+.browser-grid button.btn-folder{border-color:var(--accent)}
 body{--bg:#0b1026;--bg2:#1b1f5e;--bg3:#0d4a63;--panel:#151b45;--ink:#eef2ff;--accent:#5ce1e6;--line:#4b55a8;--bad:#ff7a90;color-scheme:dark}
 body[data-skin=matrix]{--bg:#04201c;--bg2:#0a3d35;--bg3:#123f22;--panel:#0b2e28;--ink:#e3fff4;--accent:#c6f36b;--line:#2f7a66}
 body[data-skin=senja]{--bg:#2a1045;--bg2:#6b1f5c;--bg3:#8a3a2e;--panel:#3a1854;--ink:#fff1f6;--accent:#ffc857;--line:#a0528f;--bad:#ff9b8a}
@@ -79,7 +84,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <li>Ketik IP, tekan Scan port.</li>
 <li>Tekan Sambung, lalu tombol sambungkan.</li>
 <li>Isi ID dan password, tekan Login.</li>
-<li>Tekan Cari file, buka folder, ketuk file target.</li>
+<li>Tekan Cari file, buka folder sesuai kisi-kisi, ketuk file target.</li>
 <li>Tekan Hapus jejak IP, cari telnet.log.</li>
 <li>Tekan Putus.</li>
 </ol>
@@ -135,19 +140,55 @@ function status(){$("status").textContent=`Level ${n+1}/15  Skor ${skor}  Pelaca
   isi("target",[["IP  "+S.ip],["Port  "+(S.buka?S.port:"????")],["Akses  "+(S.langkah>S.list.indexOf("login")?"MASUK":"TERKUNCI")],["Bahaya  "+(S.lacak>70?"KRITIS":S.lacak>35?"WASPADA":"AMAN"),S.lacak>70?"b":"a"]]);
   isi("alur",S.list.map((k,i)=>[(i<S.langkah?"✅ ":i===S.langkah?"▶ ":"▫ ")+B[k].slice(B[k].indexOf(" ")+1),i===S.langkah?"a":""]));
   isi("alat",["Scanner port","Telnet",...Object.entries(UNDUH).filter(([l])=>n+1>+l).map(x=>x[1])].map(t=>["• "+t]));}
+
+/* PERBAIKAN 1: Struktur pohon folder stabil, tanpa folder buntu, dan urutan tetap */
 function pohon(target){
-  const dalam=n<4?2:3,lebar=n<4?5:n<9?6:8,pilih=acak(Object.keys(FD)).slice(0,lebar+1);
-  const sampah=()=>acak(["catatan.txt","foto.jpg","daftar.tmp","data.bak","log_lama.log","rekaman.wav","tugas.doc","sandi_palsu.txt","sistem.ini","peta_lama.map","gambar.png","cadangan.zip"]).slice(0,n<4?6:n<9?8:11);
+  const dalam=n<4?2:3;
+  const lebar=n<4?4:n<9?5:6;
+  const semuaFolder=Object.keys(FD);
+  const daftarSampah=["catatan.txt","foto.jpg","daftar.tmp","data.bak","log_lama.log","rekaman.wav","tugas.doc","sandi_palsu.txt","sistem.ini","peta_lama.map","gambar.png","cadangan.zip"];
   const tiru=["lama_"+target,target+".bak","salinan_"+target,target.replace(".","_2.")].slice(0,n<4?1:n<9?2:4);
-  const buat=d=>{const o={f:sampah(),s:{}};
-    if(Math.random()<.2)o.f=acak([...o.f,acak(tiru)[0]]);
-    if(d<dalam)acak(Object.keys(FD)).slice(0,lebar).forEach(k=>o.s[k]=buat(d+1));return o};
-  const root={f:[],s:{}};pilih.forEach(k=>root.s[k]=buat(1));
-  const jalur=[];let o=root;
-  for(let d=0;d<dalam;d++){const k=acak(Object.keys(o.s))[0];jalur.push(k);o=o.s[k]}
-  o.f=acak([...o.f.filter(f=>!tiru.includes(f)),target,...tiru]);
-  return{root,jalur:jalur.join(" > "),kisi:jalur.map(k=>FD[k]).join(", lalu ")};
+
+  const buatFile=()=>{
+    const jumlah=n<4?3:n<9?4:5;
+    let daftar=acak(daftarSampah).slice(0,jumlah);
+    if(Math.random()<.25)daftar.push(acak(tiru)[0]);
+    return acak(daftar).sort();
+  };
+
+  const buatCabang=(d,pakai)=>{
+    const node={f:buatFile(),s:{}};
+    if(d<dalam){
+      const kandidat=acak(semuaFolder.filter(k=>k!==pakai)).slice(0,lebar);
+      kandidat.sort().forEach(k=>{node.s[k]=buatCabang(d+1,k);});
+    }
+    return node;
+  };
+
+  const root={f:acak(daftarSampah).slice(0,2).sort(),s:{}};
+  const folderAwal=acak(semuaFolder).slice(0,lebar).sort();
+  folderAwal.forEach(k=>{root.s[k]=buatCabang(1,k);});
+
+  // Tentukan jalur pasti menuju file target
+  const jalur=[];
+  let cur=root;
+  for(let d=0;d<dalam;d++){
+    const daftarSub=Object.keys(cur.s);
+    const pilih=acak(daftarSub)[0];
+    jalur.push(pilih);
+    cur=cur.s[pilih];
+  }
+
+  // Pastikan file target ada di folder tujuan dan tidak duplikat
+  cur.f=acak([...cur.f.filter(x=>x!==target),target]).sort();
+
+  return{
+    root,
+    jalur:jalur.join(" > "),
+    kisi:jalur.map(k=>FD[k]).join(", lalu ")
+  };
 }
+
 function mulai(){
   const [judul,cerita,file]=L[n],lv=n+1;
   const list=["scan","sambung",lv>6&&"firewall",lv>4&&"bobol","login",lv>8&&"virus","ambil","hapus",UNDUH[lv]&&"unduh","putus"].filter(Boolean);
@@ -187,18 +228,68 @@ function proses(label,detik,selesai){
     if(i>=detik*10){clearInterval(t);selesai()}
   },100);
 }
+
+/* PERBAIKAN 2: Tampilan explorer folder & file rapi, ada breadcrumb lokasi, dan urutan konsisten */
 function jelajah(k,data,jalur){
   if(S.selesai)return;
-  let o=data.root;jalur.forEach(x=>o=o.s[x]);
+  let o=data.root;
+  jalur.forEach(x=>{if(o&&o.s[x])o=o.s[x]});
   const target=k==="ambil"?S.file:"telnet.log";
-  pilihan([["💡 Tunjukkan letak (+15% pelacakan)",()=>{if(S.selesai)return;tulis(`${target} ada di: ${data.jalur}`,"a");naik(15)}],...(jalur.length?[["⬅️ Kembali",()=>jelajah(k,data,jalur.slice(0,-1))]]:[]),
-    ...acak(Object.keys(o.s)).map(x=>["📁 "+x,()=>jelajah(k,data,[...jalur,x])]),
-    ...acak(o.f).map(f=>["📄 "+f,()=>{
+  const box=$("extra");
+  box.replaceChildren();
+
+  // Indikator lokasi folder saat ini (Breadcrumb)
+  const lokasi=el("div",`📂 Lokasi: /${jalur.join("/")}`);
+  lokasi.className="path-bar";
+  box.append(lokasi);
+
+  // Baris kontrol navigasi & bantuan
+  const nav=el("div");
+  nav.className="g";
+  nav.style.marginBottom="6px";
+  if(jalur.length){
+    nav.append(tombol("⬅️ Naik folder",()=>jelajah(k,data,jalur.slice(0,-1))));
+    nav.append(tombol("🏠 Awal",()=>jelajah(k,data,[])));
+  }
+  nav.append(tombol("💡 Tunjukkan letak (+15%)",()=>{
+    if(S.selesai)return;
+    tulis(`${target} ada di: /${data.jalur.replace(/ > /g,"/")}`,"a");
+    naik(15);
+  }));
+  box.append(nav);
+
+  // Daftar Folder dulu (terurut abjad), baru daftar File (terurut abjad)
+  const grid=el("div");
+  grid.className="browser-grid";
+
+  const subFolders=Object.keys(o.s).sort();
+  subFolders.forEach(namaFolder=>{
+    const btn=tombol("📁 "+namaFolder,()=>jelajah(k,data,[...jalur,namaFolder]));
+    btn.className="btn-folder";
+    grid.append(btn);
+  });
+
+  const files=[...o.f].sort();
+  files.forEach(namaFile=>{
+    const btn=tombol("📄 "+namaFile,()=>{
       if(S.selesai)return;
-      if(f!==target){tulis("File salah: "+f,"b");return naik(3)}
-      tulis(k==="ambil"?f+" berhasil diambil.":"telnet.log dihapus. IP kamu bersih.","a");maju();
-    }])]);
+      if(namaFile!==target){
+        tulis(`File salah: ${namaFile} (cari ${target})`,"b");
+        return naik(3);
+      }
+      tulis(k==="ambil"?`${namaFile} berhasil diambil.`:`telnet.log dihapus. IP kamu bersih.`,"a");
+      maju();
+    });
+    grid.append(btn);
+  });
+
+  if(!subFolders.length&&!files.length){
+    grid.append(el("div","(Folder kosong)"));
+  }
+
+  box.append(grid);
 }
+
 function aksi(k){
   if(S.selesai||S.sibuk)return;
   if(k!==S.list[S.langkah]){tulis("Urutan salah! Alarm berbunyi.","b");return naik(8)}
